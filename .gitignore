@@ -119,3 +119,11 @@ work_dirs/
 *.pth
 *.py~
 *.sh~
+
+# Generated visualizations
+dbscan_cluster_visualization.png
+script/*.png
+test/*.png
+
+# Temp scripts
+intall.sh
