@@ -7,40 +7,36 @@
 @Description  : 实现dinov3模型
 '''
 
-import torch
 import torch.nn as nn
-from transformers import AutoImageProcessor, AutoModel
+from mmengine.model import BaseModule
 
-model_name = "facebook/dinov3-vitb16-pretrain-lvd1689m"
-processor = AutoImageProcessor.from_pretrained(model_name)
-base_model = AutoModel.from_pretrained(model_name)
+from mmengine_template.registry import MODELS
 
 
-class DinoV3Model(nn.Module):
-    def __init__(self, base_model, feature_dim=768, proj_dim=128):
-        super().__init__()
-        self.base_model = base_model
-        # 投影头：将 DINOv3 的 768 维特征压缩到 128 维（适合人脸特征）
+@MODELS.register_module()
+class DinoV3Model(BaseModule):
+    """DINOv3 特征 backbone，实例化时才加载权重。"""
+
+    def __init__(self,
+                 model_name='facebook/dinov3-vitb16-pretrain-lvd1689m',
+                 embedding_dim=128,
+                 feature_dim=None,
+                 freeze=True,
+                 init_cfg=None):
+        super().__init__(init_cfg=init_cfg)
+        from transformers import AutoModel
+
+        self.base_model = AutoModel.from_pretrained(model_name)
+        input_dim = feature_dim or self.base_model.config.hidden_size
         self.projection = nn.Sequential(
-            nn.Linear(feature_dim, proj_dim),
-            nn.BatchNorm1d(proj_dim),  # 稳定训练
-            nn.ReLU(),
-            nn.Linear(proj_dim, proj_dim),
-        )
-        # 冻结 DINOv3 模型的参数（可选）
-        for param in self.base_model.parameters():
-            param.requires_grad = False
+            nn.Linear(input_dim, embedding_dim),
+            nn.BatchNorm1d(embedding_dim), nn.GELU(),
+            nn.Linear(embedding_dim, embedding_dim))
+        if freeze:
+            for parameter in self.base_model.parameters():
+                parameter.requires_grad = False
 
     def forward(self, images):
-        # 提取 DINOv3 的 [CLS] 特征
-        outputs = self.base_model(images)
-        cls_feat = outputs.last_hidden_state[:, 0, :]  # [batch_size, 768]
-        # 投影到低维并归一化（确保距离计算有效）
-        proj_feat = self.projection(cls_feat)
-        return nn.functional.normalize(proj_feat, p=2, dim=1)  # L2 归一化
-
-
-if __name__ == '__main__':
-
-    # 初始化模型
-    model = DinoV3Model(base_model)
+        outputs = self.base_model(pixel_values=images)
+        cls_feature = outputs.last_hidden_state[:, 0]
+        return self.projection(cls_feature)

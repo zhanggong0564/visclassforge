@@ -1,1 +1,3 @@
-from .triplet_selector import SemiHardTripletSelector, HardTripletSelector
+from .triplet_selector import TripletSelector
+
+__all__ = ['TripletSelector']

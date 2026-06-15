@@ -9,8 +9,6 @@
 
 import torch
 from mmengine.model import BaseModel
-from mmengine.runner.checkpoint import load_checkpoint
-from .backbones import ConvNeXtModel
 from mmengine_template.registry import MODELS
 from torch import nn
 
@@ -19,9 +17,9 @@ from torch import nn
 class WireModel(BaseModel):
     def __init__(self, backbone_cfg, loss_cfg=None, init_cfg=None):
         super().__init__(init_cfg)
-        self.backbone = ConvNeXtModel(**backbone_cfg)
+        self.backbone = MODELS.build(backbone_cfg)
         # 二值交叉熵损失函数
-        self.loss_fn = nn.BCEWithLogitsLoss(loss_cfg)
+        self.loss_fn = nn.BCEWithLogitsLoss(**(loss_cfg or {}))
 
     def forward(self, inputs, data_samples=None, mode='loss'):
         if mode == 'loss':

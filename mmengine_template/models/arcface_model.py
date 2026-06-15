@@ -7,12 +7,8 @@
 @Description  :
 '''
 
-import torch
 from mmengine.model import BaseModel
-from mmengine.runner.checkpoint import load_checkpoint
-from .backbones import ConvNeXtFeatureExtractor
 from .losses import ArcFaceLoss
-from .task_modules import SemiHardTripletSelector, HardTripletSelector
 from mmengine_template.registry import MODELS
 from torch import nn
 
@@ -21,7 +17,7 @@ from torch import nn
 class ArcFaceModel(BaseModel):
     def __init__(self, backbone_cfg, loss_cfg, init_cfg=None):
         super().__init__(init_cfg)
-        self.backbone = ConvNeXtFeatureExtractor(**backbone_cfg)
+        self.backbone = MODELS.build(backbone_cfg)
         self.arcface_loss = ArcFaceLoss(**loss_cfg)
 
     def forward(self, inputs, data_samples=None, mode='loss'):

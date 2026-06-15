@@ -5,8 +5,11 @@ from .backbones import *
 from .losses import *
 from .task_modules import *
 from .triplet_recognizer import TripletRecognizer
-from .ArcFaceModel import ArcFaceModel
-from .Wire_model import WireModel
+from .arcface_model import ArcFaceModel
+from .wire_model import WireModel
 
 
-__all__ = ['CustomModel', 'WEIGHT_INITIALIZERS', 'CustomWrapper', 'TripletRecognizer', 'ArcFaceModel']
+__all__ = [
+    'CustomModel', 'WEIGHT_INITIALIZERS', 'CustomWrapper',
+    'TripletRecognizer', 'ArcFaceModel', 'WireModel'
+]
