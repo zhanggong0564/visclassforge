@@ -3,7 +3,7 @@
 @Date         : 2025-11-17 10:48:22
 @LastEditors  : zhanggong zhanggong1@sungrowpower.com
 @LastEditTime : 2025-11-20 19:09:19
-@FilePath     : arcface_Idicator_config.py
+@FilePath     : arcface_indicator_config.py
 @Description  :
 '''
 

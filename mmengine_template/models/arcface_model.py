@@ -3,7 +3,7 @@
 @Date         : 2025-11-17 10:41:45
 @LastEditors  : zhanggong zhanggong1@sungrowpower.com
 @LastEditTime : 2025-11-17 11:26:32
-@FilePath     : ArcFaceModel.py
+@FilePath     : arcface_model.py
 @Description  :
 '''
 

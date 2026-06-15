@@ -3,7 +3,7 @@
 @Date         : 2025-11-17 10:39:11
 @LastEditors  : zhanggong zhanggong1@sungrowpower.com
 @LastEditTime : 2025-11-17 10:41:15
-@FilePath     : Arcface.py
+@FilePath     : arcface.py
 @Description  : Arcface loss
 '''
 

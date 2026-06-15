@@ -3,7 +3,7 @@
 @Date         : 2025-11-21 11:38:10
 @LastEditors  : zhanggong zhanggong1@sungrowpower.com
 @LastEditTime : 2025-11-24 11:13:25
-@FilePath     : Wire_model.py
+@FilePath     : wire_model.py
 @Description  :
 '''
 
