@@ -3,29 +3,6 @@ _base_ = '_base_/default_runtime.py'
 train_root = "./data/train"
 val_root = "./data/val"
 image_size = (224, 224)
-# default_scope = 'mmengine_template'
-# from mmcv.transforms import (
-#     LoadImageFromFile,
-#     Resize,
-#     RandomFlip,
-#     Normalize,
-#     ToTensor,
-# )
-
-
-# train_pipeline = [
-#     dict(type=LoadImageFromFile),
-#     dict(type=Resize, scale=(256, 256)),
-#     dict(type=RandomFlip, prob=0.5, direction='horizontal'),
-#     dict(type=RandomFlip, prob=0.2, direction='vertical'),
-#     dict(type=Resize, scale=(224, 224)),
-#     dict(
-#         type=Normalize,
-#         to_rgb=True,
-#         mean=[123.675, 116.28, 103.53],
-#         std=[58.395, 57.12, 57.375],
-#     ),
-# ]
 train_pipeline = [
     dict(type='mmcv.LoadImageFromFile'),
     dict(type='mmcv.Resize', scale=(256, 256)),
@@ -45,9 +22,12 @@ train_dataloader = dict(
     batch_size=1,
     num_workers=4,
     persistent_workers=False,
-    sampler=dict(
-        type='PerTypeBatchSampler', num_samples_per_class=2, epochs_per_type=1, shuffle_types=True, batch_size=32
-    ),
+    sampler=dict(type='DefaultSampler', shuffle=False),
+    batch_sampler=dict(
+        type='PerTypeBatchSampler',
+        num_samples_per_class=2,
+        epochs_per_type=1,
+        shuffle_types=True),
     dataset=dict(
         type='BalancedCategoryDataset',
         data_root=train_root,
@@ -57,11 +37,6 @@ train_dataloader = dict(
     ),
     collate_fn=dict(type='default_collate'),
 )
-# val_pipeline = [
-#     dict(type=LoadImageFromFile),
-#     dict(type=Resize, scale=(224, 224)),
-#     dict(type=Normalize, mean=[123.675, 116.28, 103.53], std=[58.395, 57.12, 57.375], to_rgb=True),
-# ]
 val_pipeline = [
     dict(type='mmcv.LoadImageFromFile'),
     dict(type='mmcv.Resize', scale=image_size),
@@ -72,9 +47,12 @@ val_dataloader = dict(
     batch_size=1,
     num_workers=4,
     persistent_workers=True,
-    sampler=dict(
-        type='PerTypeBatchSampler', num_samples_per_class=2, epochs_per_type=1, shuffle_types=True, batch_size=32
-    ),
+    sampler=dict(type='DefaultSampler', shuffle=False),
+    batch_sampler=dict(
+        type='PerTypeBatchSampler',
+        num_samples_per_class=2,
+        epochs_per_type=1,
+        shuffle_types=False),
     dataset=dict(
         type='BalancedCategoryDataset',
         data_root=val_root,
@@ -89,13 +67,19 @@ test_dataloader = val_dataloader
 # 模型配置
 model = dict(
     type='TripletRecognizer',
-    backbone_cfg=dict(pretrained=True, embedding_dim=128, freeze_base=True, init_cfg=None),  # 是否冻结基础模型参数
+    backbone_cfg=dict(
+        type='ConvNeXtFeatureExtractor',
+        arch='base',
+        pretrained=True,
+        embedding_dim=128,
+        hidden_dim=1024,
+        freeze_base=True,
+        init_cfg=None),
     loss_cfg=dict(
         margin=1.0,
     ),
     triplet_selector_cfg=dict(
-        margin=1,
-    ),
+        type='TripletSelector', margin=1.0, strategy='semihard'),
     init_cfg=None,
 )
 

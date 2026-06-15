@@ -5,8 +5,9 @@ import os.path as osp
 
 from mmengine.config import Config, DictAction
 from mmengine.logging import print_log
-from mmengine.registry import RUNNERS
 from mmengine.runner import Runner
+
+from mmengine_template.registry import RUNNERS
 
 
 def parse_args():

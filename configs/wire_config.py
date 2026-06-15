@@ -13,29 +13,6 @@ train_root = "./data/train"
 val_root = "./data/val"
 image_size = (224, 224)
 dataset_type = "IndicatorLightDataset"
-# default_scope = 'mmengine_template'
-# from mmcv.transforms import (
-#     LoadImageFromFile,
-#     Resize,
-#     RandomFlip,
-#     Normalize,
-#     ToTensor,
-# )
-
-
-# train_pipeline = [
-#     dict(type=LoadImageFromFile),
-#     dict(type=Resize, scale=(256, 256)),
-#     dict(type=RandomFlip, prob=0.5, direction='horizontal'),
-#     dict(type=RandomFlip, prob=0.2, direction='vertical'),
-#     dict(type=Resize, scale=(224, 224)),
-#     dict(
-#         type=Normalize,
-#         to_rgb=True,
-#         mean=[123.675, 116.28, 103.53],
-#         std=[58.395, 57.12, 57.375],
-#     ),
-# ]
 train_pipeline = [
     dict(type='mmcv.LoadImageFromFile'),
     dict(type='mmcv.RandomFlip', prob=0.5, direction='horizontal'),
@@ -64,11 +41,6 @@ train_dataloader = dict(
     ),
     collate_fn=dict(type='default_collate'),
 )
-# val_pipeline = [
-#     dict(type=LoadImageFromFile),
-#     dict(type=Resize, scale=(224, 224)),
-#     dict(type=Normalize, mean=[123.675, 116.28, 103.53], std=[58.395, 57.12, 57.375], to_rgb=True),
-# ]
 val_pipeline = [
     dict(type='mmcv.LoadImageFromFile'),
     dict(type='mmcv.Resize', scale=image_size),
@@ -94,7 +66,11 @@ test_dataloader = val_dataloader
 # 模型配置
 model = dict(
     type='WireModel',
-    backbone_cfg=dict(pretrained=True),  # 是否冻结基础模型参数
+    backbone_cfg=dict(
+        type='ConvNeXtModel',
+        arch='small',
+        pretrained=True,
+        num_classes=1),
     init_cfg=None,
 )
 
@@ -106,7 +82,7 @@ param_scheduler = [
     dict(type='LinearLR', start_factor=1e-3, by_epoch=False, begin=0, end=500),
     dict(type='CosineAnnealingLR', T_max=29, by_epoch=True, begin=1, end=30),
 ]
-val_evaluator = dict(type='Accuracy', topk=(1,))
+val_evaluator = dict(type='BinaryAccuracy', threshold=0.5)
 test_evaluator = val_evaluator
 
 work_dir = './work_dirs/wire_sence'
