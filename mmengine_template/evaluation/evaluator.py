@@ -33,8 +33,10 @@ class Evaluator(MMEngineEvaluator):
             metric.add(data_batch, _data_samples)
 
     def evaluate(self, size):
+
         metrics = {}
         for metric in self.metrics:
+
             _results = metric.compute(size)
 
             # Check metric name conflicts
@@ -43,7 +45,11 @@ class Evaluator(MMEngineEvaluator):
                     raise ValueError(
                         'There are multiple evaluation results with the same '
                         f'metric name {name}. Please make sure all metrics '
-                        'have different prefixes.')
+                        'have different prefixes.'
+                    )
 
             metrics.update(_results)
+            metric.reset()
+        # 清空
+
         return metrics
