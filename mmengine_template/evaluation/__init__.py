@@ -1,5 +1,5 @@
 from .evaluator import Evaluator
 from .metrics import RecognitionMetric
-from .ACC import Accuracy
+from .accuracy import BinaryAccuracy
 
-__all__ = ['RecognitionMetric', 'Accuracy', 'Evaluator']
+__all__ = ['RecognitionMetric', 'BinaryAccuracy', 'Evaluator']
