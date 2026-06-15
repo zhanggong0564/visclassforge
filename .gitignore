@@ -127,3 +127,6 @@ test/*.png
 
 # Temp scripts
 intall.sh
+
+# Local git worktrees
+.worktrees/
