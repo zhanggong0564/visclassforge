@@ -1,99 +1,79 @@
-'''
-@Author       : gongzhang4
-@Date         : 2025-09-10 15:22:58
-@LastEditors  : zhanggong zhanggong1@sungrowpower.com
-@LastEditTime : 2025-11-13 20:10:05
-@FilePath     : per_type_batch_sampler.py
-@Description  :
-'''
-
-import os
 import random
 from collections import defaultdict
-from mmengine.dataset import DefaultSampler
-from torch.utils.data.sampler import Sampler
+
+from mmengine.dist import sync_random_seed
+from torch.utils.data import Sampler
+
 from mmengine_template.registry import SAMPLERS
-from mmengine.dist import get_dist_info, sync_random_seed
 
 
 @SAMPLERS.register_module()
 class PerTypeBatchSampler(Sampler):
-    def __init__(
-        self,
-        dataset,
-        num_samples_per_class=2,
-        epochs_per_type=1,
-        shuffle_types=False,
-        drop_last=False,
-        seed=None,
-        batch_size=None,
-    ):
-        if seed is None:
-            seed = sync_random_seed()
-        self.seed = seed
-        self.dataset = dataset
+    """在同一 type 内按类别均衡组装 batch。"""
+
+    def __init__(self,
+                 sampler,
+                 batch_size=None,
+                 num_samples_per_class=2,
+                 epochs_per_type=1,
+                 shuffle_types=False,
+                 drop_last=False,
+                 seed=None):
+        self.sampler = sampler
+        self.dataset = sampler.dataset
+        self.seed = sync_random_seed() if seed is None else seed
         self.num_samples_per_class = num_samples_per_class
         self.epochs_per_type = epochs_per_type
         self.shuffle_types = shuffle_types
         self.drop_last = drop_last
-        self.batch_size = batch_size
         self.type_class_index = self._build_type_class_index()
-        self.type_batches = self._precompute_type_batches()
 
     def _build_type_class_index(self):
-        type_class_index = defaultdict(lambda: defaultdict(list))
-        for idx, data_info in enumerate(self.dataset.data_list):
-            type_class_index[data_info['type_name']][data_info['label']].append(idx)
-        return type_class_index
+        index = defaultdict(lambda: defaultdict(list))
+        for sample_index, data_info in enumerate(self.dataset.data_list):
+            index[data_info['type_name']][data_info['label']].append(
+                sample_index)
+        return index
 
-    def _precompute_type_batches(self):
-        type_batches = {}
+    def _build_batches(self, epoch):
+        rng = random.Random(self.seed + epoch)
+        batches = {}
         for type_name, class_index in self.type_class_index.items():
-            class_ids = list(class_index.keys())
-            num_classes = len(class_ids)
-            batch_size = num_classes * self.num_samples_per_class  # 2x3=6
-            self.batch_size = batch_size
-            shuffle_index = {cls: index.copy() for cls, index in class_index.items()}
-            for indices in shuffle_index.values():
-                random.shuffle(indices)
-            min_samples = min(len(indices) for indices in shuffle_index.values())  # 6
-            max_batches = min_samples // self.num_samples_per_class  # 3
-            batches = []
-            for b in range(max_batches):
+            class_ids = sorted(class_index)
+            shuffled = {label: indices.copy()
+                        for label, indices in class_index.items()}
+            for indices in shuffled.values():
+                rng.shuffle(indices)
+            batch_count = min(len(indices) for indices in shuffled.values())
+            batch_count //= self.num_samples_per_class
+            type_batches = []
+            for batch_index in range(batch_count):
                 batch = []
-                for cls in class_ids:
-                    start_indx = b * self.num_samples_per_class
-                    end_indx = (b + 1) * self.num_samples_per_class
-                    batch.extend(shuffle_index[cls][start_indx:end_indx])
-                random.shuffle(batch)
-                batches.append(batch)
-            if not self.drop_last and max_batches > 0:
-                remaining_batch = []
-                for cls in class_ids:
-                    start_idx = max_batches * self.num_samples_per_class
-                    remaining = shuffle_index[cls][start_idx:]
-                    if len(remaining) >= self.num_samples_per_class:
-                        remaining_batch.extend(remaining[: self.num_samples_per_class])
-                if len(remaining_batch) == batch_size:
-                    random.shuffle(remaining_batch)
-                    batches.append(remaining_batch)
-            type_batches[type_name] = batches
-        return type_batches
+                start = batch_index * self.num_samples_per_class
+                end = start + self.num_samples_per_class
+                for label in class_ids:
+                    batch.extend(shuffled[label][start:end])
+                rng.shuffle(batch)
+                type_batches.append(batch)
+            batches[type_name] = type_batches
+        return batches
 
     def __iter__(self):
-        type_order = list(self.type_class_index.keys())
-        if self.shuffle_types:
-            random.shuffle(type_order)
-        for _ in range(self.epochs_per_type):
+        for epoch in range(self.epochs_per_type):
+            rng = random.Random(self.seed + epoch)
+            batches = self._build_batches(epoch)
+            type_order = list(batches)
+            if self.shuffle_types:
+                rng.shuffle(type_order)
             for type_name in type_order:
-                batch_indices = list(range(len(self.type_batches[type_name])))
-                random.shuffle(batch_indices)
-                for idx in batch_indices:
-                    yield self.type_batches[type_name][idx]
+                order = list(range(len(batches[type_name])))
+                rng.shuffle(order)
+                for batch_index in order:
+                    yield batches[type_name][batch_index]
 
     def __len__(self):
-        num_batches = sum(len(batches) for batches in self.type_batches.values())
-        # num_batches = 0
-        # for type_name in self.type_batches.keys():
-        #     num_batches += len(sum(self.type_batches[type_name],[]))
-        return num_batches * self.epochs_per_type
+        count = 0
+        for class_index in self.type_class_index.values():
+            count += min(len(indices) for indices in class_index.values()
+                         ) // self.num_samples_per_class
+        return count * self.epochs_per_type
