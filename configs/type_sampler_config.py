@@ -49,10 +49,8 @@ val_dataloader = dict(
     persistent_workers=True,
     sampler=dict(type='DefaultSampler', shuffle=False),
     batch_sampler=dict(
-        type='PerTypeBatchSampler',
-        num_samples_per_class=2,
-        epochs_per_type=1,
-        shuffle_types=False),
+        type='PerTypeSequentialBatchSampler',
+        batch_size=32),
     dataset=dict(
         type='BalancedCategoryDataset',
         data_root=val_root,
