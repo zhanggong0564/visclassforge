@@ -130,3 +130,10 @@ intall.sh
 
 # Local git worktrees
 .worktrees/
+**/*.jpg
+**/*.jpeg
+**/*.png
+**/*.gif
+**/*.bmp
+**/*.tiff
+**/*.ico
