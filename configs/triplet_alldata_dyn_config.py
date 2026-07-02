@@ -1,6 +1,10 @@
 _base_ = 'triplet_alldata_config.py'
 
-# 在 AllData 三元组配置基础上：提前/更快退火 + 缩短训练 + 动态 margin。
+# 在 AllData 三元组配置基础上：同时引入加速退火 + 动态 margin（非控制变量实验）。
+# ⚠ 注意：此配置同时改了两个变量，无法区分各自贡献。
+#   若需控制变量分析，请使用：
+#   - triplet_alldata_dynmargin_config.py  （仅动态 margin）
+#   - triplet_alldata_shortlr_config.py    （仅加速退火 + 缩短训练）
 # 动机：上一版前 ~28 epoch 在高 LR 平台空转、train loss 早早归零（三元组饥饿）。
 
 max_epochs = 35
