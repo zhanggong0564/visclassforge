@@ -137,3 +137,6 @@ intall.sh
 **/*.bmp
 **/*.tiff
 **/*.ico
+
+# Raw datasets
+AllData/
