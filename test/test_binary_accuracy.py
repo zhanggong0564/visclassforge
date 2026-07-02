@@ -1,6 +1,6 @@
 import torch
 
-from mmengine_template.evaluation.accuracy import BinaryAccuracy
+from visclassforge.evaluation.accuracy import BinaryAccuracy
 
 
 def test_binary_accuracy_uses_configured_threshold():

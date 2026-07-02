@@ -1,6 +1,6 @@
 import torch
 
-from mmengine_template.models.task_modules.triplet_selector import TripletSelector
+from visclassforge.models.task_modules.triplet_selector import TripletSelector
 
 
 def _toy_batch():

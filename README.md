@@ -1,15 +1,11 @@
-# MMEngine Template
+# VisClassForge
 
-**MMEngine Template** is a template for the best practices in MMEngine. Config&Resgitry in [MMEngine](https://github.com/open-mmlab/mmengine) provides an elegant solution for developers to customize their modules and record experimental information. However, due to the learning curve of the Config&Registry system, developers often encounter some problems during development. Therefore, we provide the **MMEngine Template** to guide developers in achieving the best practices in various deep learning fields based on MMEngine.
+**VisClassForge** is an MMEngine-based training project for visual classification models and feature embedding models. It keeps the lightweight Config/Registry workflow from MMEngine while focusing on practical image classification, metric learning, ArcFace, triplet training, and experiment iteration.
 
-You may wonder why there is a need for **MMEngine Template** since the downstream repositories (MMDet, MMCls) of OpenMMLab have already provided a "template". Actually, **MMEngine Template** provides a more lightweight development standard compared to the downstream algorithm repositories. **MMEngine Template** is designed to provide a generic development template to simplify the development process based on MMEngine.
+The project provides reusable datasets, samplers, backbones, task models, metrics, hooks, and train/test/export scripts for two main workflows:
 
-Compared with downstream repositories, **MMEngine Template**:
-
-- A simpler directory structure for easier maintenance. Since most developers do not need to customize multiple datasets, hooks, loops, etc., creating excessive nested directories is unnecessary.
-- A more flexible data flow format. The data flow standards in OpenMMLab series repositories are quite strict and require compliance with `mmengine.structures.BaseDataElement`, which is not necessary for most individual developers. As a result, the MMEngine Template relaxes these standards and does not require developers to format their data as `mmengine.structures.BaseDataElement` instances in the data flow.
-
-Developers often encounter the "Unregistered module xxx" error when they fail to trigger registration. To prevent this issue, the MMEngine Template automatically registers the module if developers follow the [default directory structure](#directory-structure).
+- Classification model training, including indicator-light and binary classification tasks.
+- Feature model training, including embedding, triplet, ArcFace, and recognition-style evaluation tasks.
 
 ## Installation
 
@@ -30,8 +26,8 @@ Developers often encounter the "Unregistered module xxx" error when they fail to
 ```bash
 ├── configs                                 Commonly used base config file.
 ├── demo
-│   ├── mmengine_template_demo.py           General demo script
-├── mmengine_template
+│   ├── visclassforge_demo.py               General demo script
+├── visclassforge
 │   ├── datasets
 │   │   ├── __init__.py
 │   │   ├── datasets.py                     Customize your dataset here
@@ -63,10 +59,12 @@ Developers often encounter the "Unregistered module xxx" error when they fail to
 
 ## How to use
 
-Assuming you have already understood the basic process of developing based on MMEngine, then when developing based on **MMEngine Template**, you need to customize your module in `datasets/datasets.py`, `datasets/transform.py`, `models/models.py`, etc., and training pipelines will be automatically built in `mmengine.Runner`. **MMEngine Template** provides a general training/testing/inferring script in `tools` and `demo`, and you can directly use them in the command line.
+Use the config files in `configs/` with the general scripts in `tools/`:
 
-Besides, there are lots of `mmengine-template` or `mmengine_template` in this project, including file name, module name and scope name, you need to replace them with your own project name before organizing your code.
+```bash
+python tools/train.py configs/arcface_indicator_config.py
+python tools/train.py configs/triplet_alldata_config.py
+python tools/test.py configs/triplet_alldata_config.py <checkpoint>
+```
 
-For advanced users, you may need to customize more components and register more modules. When developing, remember to update the locations parameter in registry.py when adding new modules to ensure that the newly added modules are correctly registered.
-
-**MMEngine Template** will continuously update new branches to support various deep-learning tasks in different fields, so stay tuned.
+When adding new components, keep them under the `visclassforge` package and register them through the local registries in `visclassforge/registry.py`. The default MMEngine scope is `visclassforge`.

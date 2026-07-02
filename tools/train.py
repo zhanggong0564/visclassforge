@@ -7,7 +7,7 @@ from mmengine.config import Config, DictAction
 from mmengine.logging import print_log
 from mmengine.runner import Runner
 
-from mmengine_template.registry import RUNNERS
+from visclassforge.registry import RUNNERS
 
 
 def parse_args():

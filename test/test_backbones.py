@@ -4,11 +4,11 @@ import torch.nn as nn
 
 from mmengine.registry import init_default_scope
 
-from mmengine_template.registry import MODELS
+from visclassforge.registry import MODELS
 
 
 def test_convnext_backbones_build_from_registry():
-    init_default_scope('mmengine_template')
+    init_default_scope('visclassforge')
 
     feature_model = MODELS.build(
         dict(

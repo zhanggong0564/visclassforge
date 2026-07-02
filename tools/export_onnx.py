@@ -10,7 +10,7 @@
 import argparse
 import torch
 from mmengine.config import Config
-from mmengine_template.registry import MODELS
+from visclassforge.registry import MODELS
 
 
 class ONNXExporterWrapper(torch.nn.Module):

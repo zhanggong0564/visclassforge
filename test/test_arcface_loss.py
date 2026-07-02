@@ -1,6 +1,6 @@
 import torch
 
-from mmengine_template.models.losses.arcface import ArcFaceLoss
+from visclassforge.models.losses.arcface import ArcFaceLoss
 
 
 def test_loss_is_finite_on_extreme_cosine():

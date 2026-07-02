@@ -1,8 +1,8 @@
 from types import SimpleNamespace
 
-from mmengine_template.datasets.samplers.per_type_batch_sampler import \
+from visclassforge.datasets.samplers.per_type_batch_sampler import \
     PerTypeBatchSampler
-from mmengine_template.datasets.samplers.per_type_sequential_batch_sampler \
+from visclassforge.datasets.samplers.per_type_sequential_batch_sampler \
     import PerTypeSequentialBatchSampler
 
 

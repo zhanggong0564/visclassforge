@@ -14,7 +14,7 @@ def readme():
     return content
 
 
-version_file = 'mmengine_template/version.py'
+version_file = 'visclassforge/version.py'
 
 
 def get_version():
@@ -125,7 +125,7 @@ def add_mim_extension():
 
     filenames = ['tools', 'configs', 'demo', 'model-index.yml']
     repo_path = osp.dirname(__file__)
-    mim_path = osp.join(repo_path, 'mmengine_template', '.mim')
+    mim_path = osp.join(repo_path, 'visclassforge', '.mim')
     os.makedirs(mim_path, exist_ok=True)
 
     for filename in filenames:
@@ -155,15 +155,15 @@ def add_mim_extension():
 if __name__ == '__main__':
     add_mim_extension()
     setup(
-        name='mmengine_template',
+        name='visclassforge',
         version=get_version(),
-        description='MMEngine Template',
+        description='Visual classification and feature model training',
         long_description=readme(),
         long_description_content_type='text/markdown',
         author='{author name}',
         author_email='{your email}',
-        keywords='mmengine, template',
-        url='https://github.com/user_name/mmengine_template',
+        keywords='mmengine, classification, embedding, metric learning',
+        url='https://github.com/user_name/visclassforge',
         packages=find_packages(exclude=('configs', 'tools', 'demo')),
         include_package_data=True,
         classifiers=[

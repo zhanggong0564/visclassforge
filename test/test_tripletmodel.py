@@ -1,4 +1,4 @@
-from mmengine_template.models import TripletRecognizer
+from visclassforge.models import TripletRecognizer
 import torch
 
 
