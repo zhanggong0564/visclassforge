@@ -27,6 +27,11 @@ def parse_args():
                         help='标注输出目录，默认与 data_root 相同')
     parser.add_argument('--train-name', default='train_annotations.txt')
     parser.add_argument('--val-name', default='val_annotations.txt')
+    parser.add_argument(
+        '--min-val-per-class', type=int, default=1,
+        help='每个类至少切多少张进 val（样本足够时）。默认 1：保证每个 >=2 '
+             '张的类都进 val 但不挤占小簇训练样本；设 2 可让拒识按类可测，'
+             '但会让 3 张的小簇只剩 1 张训练，谨慎使用')
     return parser.parse_args()
 
 
@@ -54,12 +59,14 @@ def main():
                 skipped_empty += 1
                 continue
             rng.shuffle(images)
-            n_val = int(len(images) * args.val_ratio)
-            # 至少给 train 留 1 张；样本足够时至少给 val 留 1 张。
-            if len(images) - n_val < 1:
-                n_val = len(images) - 1
-            if n_val == 0 and len(images) >= 2:
-                n_val = 1
+            total = len(images)
+            # 四舍五入按比例取，避免向下取整把 10~13 张的类压成 1 张 val。
+            n_val = round(total * args.val_ratio)
+            if total >= 2:
+                n_val = max(n_val, 1)  # 每个 >=2 张的类都进 val
+            if total >= args.min_val_per_class + 1:
+                n_val = max(n_val, args.min_val_per_class)  # 足够时保证下限
+            n_val = min(n_val, total - 1)  # 始终给 train 留至少 1 张
             val_imgs = images[:n_val]
             train_imgs = images[n_val:]
             for name in train_imgs:
