@@ -28,3 +28,33 @@ def test_semihard_triplets_have_valid_labels():
     for anchor, positive, negative in triplets:
         assert labels[anchor] == labels[positive]
         assert labels[anchor] != labels[negative]
+
+
+def test_easy_negative_fallback_skips_zero_loss_triplets():
+    embeddings = torch.tensor([[1.0, 0.0], [0.99, 0.01], [-1.0, 0.0]])
+    labels = torch.tensor([0, 0, 1])
+    selector = TripletSelector(margin=0.1, strategy='semihard')
+
+    triplets = selector(embeddings, labels)
+
+    assert triplets == []
+    assert selector.last_stats['positive_pairs'] == 1
+    assert selector.last_stats['easy_skipped'] == 1
+    assert selector.last_stats['selected_triplets'] == 0
+
+
+def test_selector_records_mining_statistics():
+    embeddings = torch.tensor([
+        [1.0, 0.0],
+        [0.8, 0.2],
+        [0.7, 0.3],
+        [-1.0, 0.0],
+    ])
+    labels = torch.tensor([0, 0, 1, 1])
+    selector = TripletSelector(margin=0.5, strategy='semihard')
+
+    selector(embeddings, labels)
+
+    assert selector.last_stats['positive_pairs'] == 2
+    assert selector.last_stats['selected_triplets'] > 0
+    assert selector.last_stats['semihard_selected'] > 0
