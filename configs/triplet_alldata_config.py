@@ -83,7 +83,7 @@ model = dict(
     loss_cfg=dict(margin=1.0),
     triplet_selector_cfg=dict(type='TripletSelector', margin=1.0, strategy='semihard'),
     # 补充同 type 的跨 batch 负样本，缓解当前 batch 负样本过 easy 时无梯度的问题。
-    memory_bank_size=4096,
+    memory_bank_size=1024,
     memory_triplets_per_pair=2,
     memory_use_if_triplets_below=3,
     init_cfg=None,

@@ -14,7 +14,7 @@ optim_wrapper = dict(
     paramwise_cfg=dict(
         custom_keys={
             # 主干（base_model）用 0.1 倍学习率；其余（embedding_head）用基准 lr。
-            'backbone.base_model': dict(lr_mult=0.1),
+            'backbone.base_model': dict(lr_mult=0.01),
         }),
 )
 
