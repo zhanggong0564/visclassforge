@@ -36,10 +36,11 @@ train_dataloader = dict(
     sampler=dict(type='DefaultSampler', shuffle=False),
     batch_sampler=dict(
         type='PerTypeBatchSampler',
-        num_samples_per_class=2,
+        num_samples_per_class=4,
         # num_classes_per_class=None -> 每个 batch 取该 type 全部类别
         epochs_per_type=1,
-        shuffle_types=True),
+        shuffle_types=True,
+    ),
     dataset=dict(
         type='BalancedCategoryDataset',
         data_root=data_root,
@@ -77,10 +78,14 @@ model = dict(
         embedding_dim=128,
         hidden_dim=1024,
         freeze_base=True,
-        init_cfg=None),
+        init_cfg=None,
+    ),
     loss_cfg=dict(margin=1.0),
-    triplet_selector_cfg=dict(
-        type='TripletSelector', margin=1.0, strategy='semihard'),
+    triplet_selector_cfg=dict(type='TripletSelector', margin=1.0, strategy='semihard'),
+    # 补充同 type 的跨 batch 负样本，缓解当前 batch 负样本过 easy 时无梯度的问题。
+    memory_bank_size=4096,
+    memory_triplets_per_pair=2,
+    memory_use_if_triplets_below=3,
     init_cfg=None,
 )
 
@@ -91,12 +96,7 @@ optim_wrapper = dict(type='OptimWrapper', optimizer=optimizer)
 max_epochs = 50
 param_scheduler = [
     dict(type='LinearLR', start_factor=1e-3, by_epoch=False, begin=0, end=500),
-    dict(
-        type='CosineAnnealingLR',
-        T_max=max_epochs - 1,
-        by_epoch=True,
-        begin=1,
-        end=max_epochs),
+    dict(type='CosineAnnealingLR', T_max=max_epochs - 1, by_epoch=True, begin=1, end=max_epochs),
 ]
 
 val_evaluator = dict(type='RecognitionMetric', similarity_threshold=0.5)
@@ -112,7 +112,6 @@ default_hooks = dict(
     sampler_seed=dict(type='DistSamplerSeedHook'),
 )
 
-train_cfg = dict(
-    type='EpochBasedTrainLoop', max_epochs=max_epochs, val_interval=2)
+train_cfg = dict(type='EpochBasedTrainLoop', max_epochs=max_epochs, val_interval=1)
 val_cfg = dict(type='ValLoop')
 test_cfg = dict(type='TestLoop')
